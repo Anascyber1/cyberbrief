@@ -341,11 +341,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--top", type=int, default=10)
     ap.add_argument("--hours", type=int, default=None,
-                    help="look-back window (default: 72h on Monday to cover the weekend, else 30h)")
+                    help="look-back window (default: 72h Sun/Mon, 48h Sat, else 30h)")
     ap.add_argument("--no-open", action="store_true")
     args = ap.parse_args()
     if args.hours is None:
-        args.hours = 72 if dt.date.today().weekday() == 0 else 30
+        args.hours = {0: 72, 5: 48, 6: 72}.get(dt.date.today().weekday(), 30)  # Mon/Sun cover the weekend
 
     items, errors = get_all(args.hours)
     kev = get_kev(args.hours)
